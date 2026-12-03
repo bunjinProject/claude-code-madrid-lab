@@ -203,6 +203,31 @@ button:hover {
   color: var(--muted);
 }
 
+/* Tabs */
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 2px solid var(--divider);
+}
+
+.tab {
+  margin-bottom: -2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 4px 4px 0 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+.tab[aria-selected="true"] {
+  border-bottom-color: var(--heading);
+  color: var(--heading);
+  font-weight: 600;
+}
+
 /* Charts */
 
 .charts {

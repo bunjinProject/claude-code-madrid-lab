@@ -138,10 +138,44 @@
     apply(stored());
   }
 
+  // ---------- Tabs ----------
+
+  /** One panel visible at a time; click or left/right arrows to switch. */
+  function initTabs(document) {
+    var tabs = ['charts', 'late', 'vendors'].map(function (name) {
+      return { button: document.getElementById('tab-' + name), panel: document.getElementById('panel-' + name) };
+    });
+
+    function select(index) {
+      tabs.forEach(function (tab, i) {
+        tab.panel.hidden = i !== index;
+        tab.button.setAttribute('aria-selected', String(i === index));
+        tab.button.setAttribute('tabindex', i === index ? '0' : '-1');
+      });
+    }
+
+    tabs.forEach(function (tab, i) {
+      tab.button.addEventListener('click', function () {
+        select(i);
+      });
+      tab.button.addEventListener('keydown', function (event) {
+        var step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+        if (!step) {
+          return;
+        }
+        event.preventDefault();
+        var next = (i + step + tabs.length) % tabs.length;
+        select(next);
+        tabs[next].button.focus();
+      });
+    });
+  }
+
   // ---------- App ----------
 
   function initApp(document, fetchImpl) {
     initTheme(document);
+    initTabs(document);
     var api = createApi(fetchImpl);
 
     var els = {

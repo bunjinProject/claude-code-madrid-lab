@@ -56,6 +56,13 @@
         </div>
       </section>
 
+      <div class="tabs" role="tablist" aria-label="Dashboard sections">
+        <button id="tab-charts" class="tab" type="button" role="tab" aria-controls="panel-charts" aria-selected="false" tabindex="-1">Charts</button>
+        <button id="tab-late" class="tab" type="button" role="tab" aria-controls="panel-late" aria-selected="true" tabindex="0">Late deliveries</button>
+        <button id="tab-vendors" class="tab" type="button" role="tab" aria-controls="panel-vendors" aria-selected="false" tabindex="-1">Vendor renewals</button>
+      </div>
+
+      <div id="panel-charts" role="tabpanel" aria-labelledby="tab-charts" hidden>
       <section class="charts">
         <figure class="chart">
           <figcaption>On-time rate by carrier</figcaption>
@@ -67,6 +74,9 @@
         </figure>
       </section>
 
+      </div>
+
+      <div id="panel-late" role="tabpanel" aria-labelledby="tab-late">
       <section class="panel">
         <h2>Late deliveries</h2>
         <table id="late-table" class="late-table">
@@ -83,10 +93,14 @@
         </table>
       </section>
 
+      </div>
+
+      <div id="panel-vendors" role="tabpanel" aria-labelledby="tab-vendors" hidden>
       <section class="panel">
         <h2>Vendor renewals</h2>
         <ul id="vendors-list" class="vendors"></ul>
       </section>
+      </div>
     </main>
   </div>
 
