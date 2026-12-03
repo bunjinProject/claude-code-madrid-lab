@@ -1,10 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Marlowe &amp; Finch Operations</title>
   <link rel="stylesheet" href="style.css">
+  <script>
+    // Apply a stored light theme before the first paint; app.js owns everything else.
+    try {
+      if (localStorage.getItem('ops-theme') === 'light') document.documentElement.setAttribute('data-theme', 'light');
+    } catch (e) {}
+  </script>
 </head>
 <body>
   <div class="app">
@@ -24,6 +30,8 @@
           <button id="preset-90" class="preset" type="button">90 days</button>
         </div>
       </form>
+
+      <button id="theme-toggle" type="button">Light theme</button>
     </header>
 
     <main>
@@ -48,6 +56,13 @@
         </div>
       </section>
 
+      <div class="tabs" role="tablist" aria-label="Dashboard sections">
+        <button id="tab-charts" class="tab" type="button" role="tab" aria-controls="panel-charts" aria-selected="false" tabindex="-1">Charts</button>
+        <button id="tab-late" class="tab" type="button" role="tab" aria-controls="panel-late" aria-selected="true" tabindex="0">Late deliveries</button>
+        <button id="tab-vendors" class="tab" type="button" role="tab" aria-controls="panel-vendors" aria-selected="false" tabindex="-1">Vendor renewals</button>
+      </div>
+
+      <div id="panel-charts" role="tabpanel" aria-labelledby="tab-charts" hidden>
       <section class="charts">
         <figure class="chart">
           <figcaption>On-time rate by carrier</figcaption>
@@ -59,6 +74,9 @@
         </figure>
       </section>
 
+      </div>
+
+      <div id="panel-late" role="tabpanel" aria-labelledby="tab-late">
       <section class="panel">
         <h2>Late deliveries</h2>
         <table id="late-table" class="late-table">
@@ -75,10 +93,14 @@
         </table>
       </section>
 
+      </div>
+
+      <div id="panel-vendors" role="tabpanel" aria-labelledby="tab-vendors" hidden>
       <section class="panel">
         <h2>Vendor renewals</h2>
         <ul id="vendors-list" class="vendors"></ul>
       </section>
+      </div>
     </main>
   </div>
 

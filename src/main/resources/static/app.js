@@ -13,6 +13,8 @@
   var DEFAULT_PRESET_DAYS = 30;
   var LATE_LIMIT = 20;
   var SVG_NS = 'http://www.w3.org/2000/svg';
+  var THEME_KEY = 'ops-theme';
+  var DEFAULT_THEME = 'dark';
 
   // ---------- API client ----------
 
@@ -102,9 +104,78 @@
     return Math.round((parseIso(iso) - parseIso(today)) / 86400000);
   }
 
+  // ---------- Theme ----------
+
+  /** Wire the header toggle. Colours live in style.css; this only sets data-theme. */
+  function initTheme(document) {
+    var toggle = document.getElementById('theme-toggle');
+    var current;
+
+    // localStorage can throw (blocked storage); the toggle must still work without it.
+    function stored() {
+      try {
+        return document.defaultView.localStorage.getItem(THEME_KEY);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function apply(theme) {
+      current = theme === 'light' || theme === 'dark' ? theme : DEFAULT_THEME;
+      document.documentElement.setAttribute('data-theme', current);
+      toggle.textContent = current === 'dark' ? 'Light theme' : 'Dark theme';
+    }
+
+    toggle.addEventListener('click', function () {
+      apply(current === 'dark' ? 'light' : 'dark');
+      try {
+        document.defaultView.localStorage.setItem(THEME_KEY, current);
+      } catch (e) {
+        // The choice lasts until the page is reloaded.
+      }
+    });
+
+    apply(stored());
+  }
+
+  // ---------- Tabs ----------
+
+  /** One panel visible at a time; click or left/right arrows to switch. */
+  function initTabs(document) {
+    var tabs = ['charts', 'late', 'vendors'].map(function (name) {
+      return { button: document.getElementById('tab-' + name), panel: document.getElementById('panel-' + name) };
+    });
+
+    function select(index) {
+      tabs.forEach(function (tab, i) {
+        tab.panel.hidden = i !== index;
+        tab.button.setAttribute('aria-selected', String(i === index));
+        tab.button.setAttribute('tabindex', i === index ? '0' : '-1');
+      });
+    }
+
+    tabs.forEach(function (tab, i) {
+      tab.button.addEventListener('click', function () {
+        select(i);
+      });
+      tab.button.addEventListener('keydown', function (event) {
+        var step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+        if (!step) {
+          return;
+        }
+        event.preventDefault();
+        var next = (i + step + tabs.length) % tabs.length;
+        select(next);
+        tabs[next].button.focus();
+      });
+    });
+  }
+
   // ---------- App ----------
 
   function initApp(document, fetchImpl) {
+    initTheme(document);
+    initTabs(document);
     var api = createApi(fetchImpl);
 
     var els = {
